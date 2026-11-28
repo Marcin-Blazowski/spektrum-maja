@@ -127,6 +127,10 @@ button:hover{filter:brightness(1.12)}
 button:active{transform:translateY(1px)}
 button.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
 button.big{flex:1 1 200px; padding:14px 18px; font-size:17px}
+.linkrow{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
+.linkrow input{flex:1 1 220px; min-width:0; font-size:13px; color:var(--muted)}
+.ok{font-size:13px; font-weight:600; color:var(--cold)}
+.err{font-size:13px; font-weight:600; color:var(--needle)}
 .clue-shown{
   background:var(--surface-2); border:1px dashed var(--line); border-radius:12px; padding:14px;
 }
@@ -140,6 +144,7 @@ details{background:var(--surface-2); border:1px solid var(--line); border-radius
 summary{cursor:pointer; font-weight:600}
 details ol{margin:10px 0 0; padding-left:20px; color:var(--muted); display:flex; flex-direction:column; gap:6px}
 footer{color:var(--muted); font-size:12px; text-align:center}
+.hint a{color:var(--needle); font-weight:600}
 .hint{font-size:13px; color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
   .needle, .target-line, .wedge{transition:none}
@@ -207,9 +212,75 @@ footer{color:var(--muted); font-size:12px; text-align:center}
         <li>Urządzenie trafia do drugiej osoby — cel znika z tarczy.</li>
         <li>Zgadujący ustawia wskazówkę i zatwierdza.</li>
         <li>Punkty: 4 za sam środek, 3 obok, 2 na skraju celu, 0 poza nim. Role zmieniają się co rundę.</li>
+        <li>Na odległość: każde gra u siebie, kiedy ma czas. Po swoim ruchu wysyłasz drugiej osobie link — w nim jest cała gra.</li>
       </ol>
     </details>
-    <div class="row"><button class="big" id="btnStart">Zaczynamy</button></div>
+    <p class="err" id="startErr" hidden>Ten link do gry jest niepełny albo uszkodzony. Poproś drugą osobę, żeby wysłała go jeszcze raz.</p>
+    <div class="row">
+      <button class="big" id="btnStart">Jedno urządzenie</button>
+      <button class="big ghost" id="btnStartLink">Na odległość, przez link</button>
+    </div>
+    <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
+  </section>
+
+  <!-- NA ODLEGLOSC: WYNIK MOJEGO POPRZEDNIEGO HASLA -->
+  <section class="panel" id="scLnRecap" hidden>
+    <div class="eyebrow">Wynik twojego hasła</div>
+    <div class="verdict">
+      <span class="pts" id="lrPts">0</span>
+      <div>
+        <h2 id="lrTitle">—</h2>
+        <p class="hint" id="lrSub">—</p>
+      </div>
+    </div>
+    <div class="row"><button class="big" id="btnLrNext">Dalej — teraz zgadujesz</button></div>
+  </section>
+
+  <!-- NA ODLEGLOSC: MOJE HASLO -->
+  <section class="panel" id="scLnGive" hidden>
+    <div>
+      <div class="eyebrow">Twoje hasło dla</div>
+      <h2 id="lgWho">—</h2>
+    </div>
+    <p class="hint">Widzisz cel na tarczy. Wpisz jedną rzecz, która leży dokładnie w tym punkcie między <strong id="lgA">—</strong> i <strong id="lgB">—</strong>.</p>
+    <label for="lgClue">Hasło
+      <input type="text" id="lgClue" maxlength="60" placeholder="np. kakao na zimowym stoku" autocomplete="off">
+    </label>
+    <p class="err" id="lgErr" hidden>Wpisz hasło — druga osoba go nie usłyszy, tylko przeczyta.</p>
+    <div class="row">
+      <button class="big" id="btnLgSend">Gotowe — zrób link</button>
+      <button class="ghost" id="btnLgOther">Inna karta</button>
+    </div>
+  </section>
+
+  <!-- NA ODLEGLOSC: LINK DO WYSLANIA -->
+  <section class="panel" id="scLnShare" hidden>
+    <div>
+      <div class="eyebrow" id="lsEyebrow">Wyślij link</div>
+      <h2 id="lsWho">—</h2>
+    </div>
+    <p class="hint" id="lsHint">—</p>
+    <div class="linkrow">
+      <input type="text" id="lsLink" readonly aria-label="Link do gry">
+      <button id="btnLsCopy">Kopiuj link</button>
+    </div>
+    <p class="ok" id="lsOk" hidden>Skopiowane. Wklej link w wiadomości do drugiej osoby.</p>
+    <p class="err" id="lsErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony — skopiuj go ręcznie (Ctrl+C albo przytrzymaj palcem).</p>
+    <div class="row">
+      <button class="ghost" id="btnLsShare" hidden>Udostępnij…</button>
+      <button class="ghost" id="btnLsSwitch" hidden>To nie mój link — gram tę turę</button>
+    </div>
+  </section>
+
+  <!-- NA ODLEGLOSC: STARY LINK -->
+  <section class="panel" id="scLnStale" hidden>
+    <div class="eyebrow">Stary link</div>
+    <h2>Ta tura jest już zagrana</h2>
+    <p class="hint">Z tego urządzenia wyszedł już nowszy link do tej gry. Otwórz najnowszy link od drugiej osoby albo wyślij jej jeszcze raz swój ostatni.</p>
+    <div class="row">
+      <button class="big" id="btnStaleMine">Pokaż mój ostatni link</button>
+      <button class="ghost" id="btnStaleAnyway">Zagraj mimo to</button>
+    </div>
   </section>
 
   <!-- NADAWCA -->
@@ -245,7 +316,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       <div class="t" id="guessClue">—</div>
     </div>
     <label for="slider">Przesuń wskazówkę (możesz też ciągnąć ją na tarczy)
-      <input type="range" id="slider" min="0" max="100" step="0.5" value="50"
+      <input type="range" id="slider" min="0" max="100" step="1" value="50"
              aria-label="Pozycja wskazówki na spektrum">
     </label>
     <div class="row"><button class="big" id="btnLockIn">Zatwierdzam</button></div>
@@ -260,13 +331,16 @@ footer{color:var(--muted); font-size:12px; text-align:center}
         <p class="hint" id="revSub">—</p>
       </div>
     </div>
-    <div class="row">
+    <div class="row" id="revRowSolo">
       <button class="big" id="btnNext">Następna runda</button>
       <button class="ghost" id="btnReset">Nowa gra</button>
     </div>
+    <div class="row" id="revRowLink" hidden>
+      <button class="big" id="btnRevToGive">Teraz twoje hasło</button>
+    </div>
   </section>
 
-  <footer>Spektrum — gra dla dwóch osób i jednego urządzenia.</footer>
+  <footer>Spektrum — na jednym urządzeniu albo na odległość, przez link.</footer>
 </div>
 
 <script>
@@ -307,8 +381,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     ["Zwyczajny bohater bajki","Prawdziwy czarny charakter"]
   ];
 
+  function randTarget(){ return Math.round(9+Math.random()*82); }
+
   var S={
-    phase:"start", round:1, total:0, max:0,
+    phase:"start", mode:"solo", round:1, total:0, max:0, wait:false,
     players:["Maja","Gracz 2"], giver:0,
     cardIdx:0, target:50, guess:50, clue:"", pts:0,
     deck:[], di:0
@@ -317,7 +393,11 @@ footer{color:var(--muted); font-size:12px; text-align:center}
   var $=function(id){return document.getElementById(id);};
   // elementy SVG nie maja wlasciwosci .hidden — trzeba przelaczac atrybut
   function svgVis(el,show){ if(show){el.removeAttribute("hidden");}else{el.setAttribute("hidden","");} }
-  var screens={start:$("scStart"), clue:$("scClue"), handoff:$("scHandoff"), guess:$("scGuess"), reveal:$("scReveal")};
+  var screens={
+    start:$("scStart"), clue:$("scClue"), handoff:$("scHandoff"),
+    guess:$("scGuess"), reveal:$("scReveal"),
+    lnRecap:$("scLnRecap"), lnGive:$("scLnGive"), lnShare:$("scLnShare"), lnStale:$("scLnStale")
+  };
 
   function shuffle(n){
     var a=[],i,j,t;
@@ -406,7 +486,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     return Math.max(0,Math.min(100,p));
   }
   function setGuess(p){
-    S.guess=Math.round(p*2)/2;
+    S.guess=Math.round(p);
     $("slider").value=S.guess;
     drawNeedle();
   }
@@ -421,9 +501,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
 
   // ---------- render ----------
   function render(){
-    var card=CARDS[S.cardIdx];
+    var card=CARDS[S.cardIdx]||["—","—"];
     $("poleA").textContent=card[0]; $("poleB").textContent=card[1];
     $("clueA").textContent=card[0]; $("clueB").textContent=card[1];
+    $("lgA").textContent=card[0]; $("lgB").textContent=card[1];
     $("sRound").textContent=S.round;
     $("sTotal").textContent=S.total;
     $("sMax").textContent=S.max;
@@ -431,10 +512,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
 
     Object.keys(screens).forEach(function(k){ screens[k].hidden=(k!==S.phase); });
 
-    var showWedges=(S.phase==="clue"||S.phase==="reveal");
+    var showWedges=(S.phase==="clue"||S.phase==="reveal"||S.phase==="lnRecap"||S.phase==="lnGive");
     svgVis($("wedges"), showWedges);
     svgVis($("targetLine"), showWedges);
-    svgVis($("needleGroup"), S.phase==="guess"||S.phase==="reveal");
+    svgVis($("needleGroup"), S.phase==="guess"||S.phase==="reveal"||S.phase==="lnRecap");
     svg.classList.toggle("locked", S.phase!=="guess");
     if(showWedges)drawWedges();
     drawNeedle();
@@ -448,12 +529,17 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       $("guessClue").textContent=S.clue || "(hasło podane na głos)";
       $("slider").value=S.guess;
     }
+    if(S.phase==="reveal"){
+      $("revRowSolo").hidden=(S.mode!=="solo");
+      $("revRowLink").hidden=(S.mode!=="link");
+    }
+    if(S.mode==="link" && G){ renderLink(); }
   }
 
   // ---------- przebieg rundy ----------
   function newRound(){
     nextCard();
-    S.target=9+Math.random()*82;
+    S.target=randTarget();
     S.guess=50; S.clue=""; S.pts=0;
     S.phase="clue";
     render();
@@ -465,13 +551,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     try{ localStorage.setItem("spektrum.players", JSON.stringify(S.players)); }catch(err){}
   }
   $("btnStart").addEventListener("click",function(){
-    names();
+    names(); clearHash(); G=null; S.mode="solo"; $("startErr").hidden=true;
     S.round=1; S.total=0; S.max=0; S.giver=0;
     S.deck=shuffle(CARDS.length); S.di=0;
     newRound();
   });
   $("btnOtherCard").addEventListener("click",function(){
-    nextCard(); S.target=9+Math.random()*82; render();
+    nextCard(); S.target=randTarget(); render();
   });
   $("btnHide").addEventListener("click",function(){
     S.clue=$("clueInput").value.trim();
@@ -483,7 +569,9 @@ footer{color:var(--muted); font-size:12px; text-align:center}
   });
   $("btnLockIn").addEventListener("click",function(){
     var d=Math.abs(S.guess-S.target);
-    S.pts=score(d); S.total+=S.pts; S.max+=4;
+    S.pts=score(d);
+    if(S.mode==="link"){ linkGuessDone(); }
+    else{ S.total+=S.pts; S.max+=4; }
     S.phase="reveal";
     var titles={4:"Prosto w środek!",3:"Bardzo blisko",2:"Jeszcze w celu",0:"Poza celem"};
     var subs={
@@ -495,8 +583,8 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     $("revPts").textContent=S.pts;
     $("revPts").className="pts p"+S.pts;
     $("revTitle").textContent=titles[S.pts];
-    $("revSub").textContent=subs[S.pts]+" Wspólny wynik: "+S.total+" z "+S.max+".";
-    $("btnNext").textContent="Następna runda — hasło daje "+S.players[1-S.giver];
+    $("revSub").textContent=subs[S.pts]+" Wspólny wynik: "+(S.mode==="link"?G.tot:S.total)+" z "+(S.mode==="link"?G.max:S.max)+".";
+    if(S.mode==="solo"){ $("btnNext").textContent="Następna runda — hasło daje "+S.players[1-S.giver]; }
     render();
     $("wedges").classList.add("fade");
   });
@@ -509,10 +597,200 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     S.phase="start"; render();
   });
 
+  // =====================================================================
+  // NA ODLEGLOSC — cala gra jedzie w linku (#g=...), nic nie jest na serwerze.
+  // G: {v, id, p:[imie0,imie1], s:nr wyslania, tot, max, used:[karty],
+  //     pend:{g:kto dal, c:karta, t:cel, h:haslo} — haslo czekajace na zgadniecie,
+  //     last:{g,c,t,h,q:strzal,pts} — ostatnia zakonczona runda}
+  // Na urzadzeniu pamietamy tylko: ktorym graczem jestem w tej grze, numer
+  // ostatnio wyslanego linku i sam link (zeby moc go wyslac jeszcze raz).
+  // =====================================================================
+  var G=null, ME=-1;
+  var ID_ALPHA="23456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+  function randId(){
+    var out="", buf=new Uint8Array(6), i;
+    try{ crypto.getRandomValues(buf); }catch(err){ for(i=0;i<6;i++)buf[i]=Math.floor(Math.random()*256); }
+    for(i=0;i<6;i++)out+=ID_ALPHA.charAt(buf[i]%ID_ALPHA.length);
+    return out;
+  }
+  function store(key,val){ try{ localStorage.setItem("spektrum."+key, String(val)); }catch(err){} }
+  function load(key){ try{ return localStorage.getItem("spektrum."+key); }catch(err){ return null; } }
+
+  function encodeGame(g){
+    var bytes=new TextEncoder().encode(JSON.stringify(g)), bin="", i;
+    for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decodeGame(str){
+    try{
+      var b=str.replace(/-/g,"+").replace(/_/g,"/");
+      while(b.length%4)b+="=";
+      var bin=atob(b), bytes=new Uint8Array(bin.length), i;
+      for(i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var g=JSON.parse(new TextDecoder().decode(bytes));
+      return validGame(g)?g:null;
+    }catch(err){ return null; }
+  }
+  function isInt(n){ return typeof n==="number" && Math.floor(n)===n && n>=0; }
+  function okCard(c){ return isInt(c) && c<CARDS.length; }
+  function okPos(n){ return isInt(n) && n<=100; }
+  function okText(t,max){ return typeof t==="string" && t.length<=max; }
+  function validGame(g){
+    if(!g||g.v!==1||!okText(g.id,12)||!Array.isArray(g.p)||g.p.length!==2)return false;
+    if(!okText(g.p[0],16)||!okText(g.p[1],16))return false;
+    if(!isInt(g.s)||!isInt(g.tot)||!isInt(g.max)||!Array.isArray(g.used))return false;
+    if(!g.used.every(okCard))return false;
+    var pd=g.pend, ls=g.last;
+    if(!pd||(pd.g!==0&&pd.g!==1)||!okCard(pd.c)||!okPos(pd.t)||!okText(pd.h,60))return false;
+    if(ls!==null){
+      if(!ls||(ls.g!==0&&ls.g!==1)||!okCard(ls.c)||!okPos(ls.t)||!okText(ls.h,60)||!okPos(ls.q))return false;
+      if([0,2,3,4].indexOf(ls.pts)<0)return false;
+    }
+    return true;
+  }
+  function gameLink(){ return location.href.split("#")[0]+"#g="+encodeGame(G); }
+  function clearHash(){
+    if(location.hash){ try{ history.replaceState(null,"",location.href.split("#")[0]); }catch(err){} }
+  }
+  function other(){ return G.p[1-ME] || "druga osoba"; }
+
+  function pickCard(avoid){
+    var free=[], i;
+    for(i=0;i<CARDS.length;i++){ if(G.used.indexOf(i)<0 && i!==avoid)free.push(i); }
+    if(!free.length){ G.used=[]; for(i=0;i<CARDS.length;i++){ if(i!==avoid)free.push(i); } }
+    return free[Math.floor(Math.random()*free.length)];
+  }
+
+  // --- start nowej gry na odleglosc ---
+  $("btnStartLink").addEventListener("click",function(){
+    names(); clearHash(); $("startErr").hidden=true;
+    G={v:1, id:randId(), p:S.players.slice(), s:0, tot:0, max:0, used:[], pend:null, last:null};
+    ME=0; store("ja."+G.id, ME);
+    S.mode="link";
+    startGive();
+  });
+
+  // --- daje haslo ---
+  function startGive(){
+    S.cardIdx=pickCard(-1); S.target=randTarget(); S.guess=50; S.clue="";
+    $("lgClue").value=""; $("lgErr").hidden=true;
+    S.phase="lnGive"; render(); $("lgClue").focus();
+  }
+  $("btnLgOther").addEventListener("click",function(){
+    S.cardIdx=pickCard(S.cardIdx); S.target=randTarget(); render();
+  });
+  $("btnLgSend").addEventListener("click",function(){
+    var h=$("lgClue").value.trim();
+    if(!h){ $("lgErr").hidden=false; $("lgClue").focus(); return; }
+    G.used.push(S.cardIdx); if(G.used.length>60)G.used.shift();
+    G.pend={g:ME, c:S.cardIdx, t:S.target, h:h};
+    G.s+=1;
+    var link=gameLink();
+    store("seq."+G.id, G.s); store("link."+G.id, link);
+    try{ history.replaceState(null,"",link); }catch(err){}
+    showShare(false);
+  });
+
+  // --- link do wyslania ---
+  function showShare(wait){
+    S.wait=wait; S.phase="lnShare";
+    $("lsOk").hidden=true; $("lsErr").hidden=true;
+    render();
+  }
+  $("btnLsCopy").addEventListener("click",function(){
+    var inp=$("lsLink"), link=inp.value;
+    function failed(){ $("lsOk").hidden=true; $("lsErr").hidden=false; inp.focus(); inp.select(); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(function(){ $("lsErr").hidden=true; $("lsOk").hidden=false; }, failed);
+    }else{ failed(); }
+  });
+  $("btnLsShare").addEventListener("click",function(){
+    if(!navigator.share)return;
+    navigator.share({title:"Spektrum", text:"Twój ruch w Spektrum", url:$("lsLink").value}).catch(function(){});
+  });
+  $("btnLsSwitch").addEventListener("click",function(){
+    ME=1-G.pend.g; store("ja."+G.id, ME); playTurn();
+  });
+
+  // --- otwarcie linku ---
+  function openFromHash(){
+    var h=location.hash||"";
+    if(h.indexOf("#g=")!==0)return false;
+    var m=/^#g=([A-Za-z0-9_-]+)$/.exec(h), g=m?decodeGame(m[1]):null;
+    if(!g){ G=null; S.mode="solo"; S.phase="start"; $("startErr").hidden=false; render(); return true; }
+    G=g; S.mode="link";
+    var me=parseInt(load("ja."+G.id),10), mySeq=parseInt(load("seq."+G.id),10)||0;
+    if(mySeq>G.s){ S.phase="lnStale"; render(); return true; }
+    if(me===G.pend.g){ ME=me; showShare(true); return true; }
+    ME=1-G.pend.g; store("ja."+G.id, ME);
+    playTurn();
+    return true;
+  }
+  function playTurn(){
+    if(G.last && G.last.g===ME){
+      S.cardIdx=G.last.c; S.target=G.last.t; S.guess=G.last.q;
+      S.phase="lnRecap"; render();
+    }else{
+      startGuess();
+    }
+  }
+  $("btnLrNext").addEventListener("click", function(){ $("wedges").classList.remove("fade"); startGuess(); });
+  function startGuess(){
+    S.cardIdx=G.pend.c; S.target=G.pend.t; S.clue=G.pend.h; S.guess=50;
+    S.phase="guess"; render();
+    var g=$("needleGroup"); g.classList.remove("swing"); void g.offsetWidth; g.classList.add("swing");
+  }
+  function linkGuessDone(){
+    G.last={g:G.pend.g, c:G.pend.c, t:G.pend.t, h:G.pend.h, q:S.guess, pts:S.pts};
+    G.tot+=S.pts; G.max+=4;
+  }
+  $("btnRevToGive").addEventListener("click",function(){
+    $("wedges").classList.remove("fade"); startGive();
+  });
+  $("btnStaleMine").addEventListener("click",function(){
+    var link=load("link."+G.id);
+    var m=link && /#g=([A-Za-z0-9_-]+)$/.exec(link), g=m && decodeGame(m[1]);
+    if(!g){ S.phase="lnStale"; render(); return; }
+    G=g; ME=G.pend.g;
+    try{ history.replaceState(null,"",link); }catch(err){}
+    showShare(true);
+  });
+  $("btnStaleAnyway").addEventListener("click",function(){
+    ME=1-G.pend.g; store("ja."+G.id, ME); playTurn();
+  });
+  window.addEventListener("hashchange",function(){ openFromHash(); });
+
+  // --- teksty i liczby trybu na odleglosc ---
+  var RECAP={4:"Trafione w sam środek!",3:"Bardzo blisko",2:"Na skraju celu",0:"Tym razem pudło"};
+  function renderLink(){
+    $("sRound").textContent=Math.max(1,G.s+(S.phase==="lnGive"?1:0));
+    $("sTotal").textContent=G.tot;
+    $("sMax").textContent=G.max;
+    if(S.phase==="lnRecap"){
+      $("lrPts").textContent=G.last.pts;
+      $("lrPts").className="pts p"+G.last.pts;
+      $("lrTitle").textContent=RECAP[G.last.pts];
+      $("lrSub").textContent="Twoje hasło: „"+G.last.h+"”. Żółte pasma to twój cel, czerwona wskazówka to strzał: "+other()+".";
+    }
+    if(S.phase==="lnGive"){ $("lgWho").textContent=other(); }
+    if(S.phase==="lnShare"){
+      var link=gameLink();
+      $("lsLink").value=link;
+      $("lsEyebrow").textContent=S.wait?"Czekamy na ruch":"Wyślij link";
+      $("lsWho").textContent=S.wait?("Teraz gra: "+other()):("Wyślij go: "+other());
+      $("lsHint").textContent=S.wait
+        ? "Ten link wyszedł z tego urządzenia, więc teraz kolej drugiej osoby. Jeśli jeszcze go nie dostała, skopiuj i wyślij jeszcze raz."
+        : "W linku jest cała gra: wynik, twoje hasło i cel. Wklej go w wiadomości. Gdy druga osoba zagra, odeśle ci nowy link — po prostu go otwórz.";
+      $("btnLsShare").hidden=!navigator.share;
+      $("btnLsSwitch").hidden=!S.wait;
+    }
+  }
+
   // ---------- start ----------
   function boot(data){
     if(data && data.s){
-      try{ Object.assign(S, data.s); }catch(err){}
+      try{ Object.assign(S, data.s); if(data.g){ G=data.g; ME=data.me; } }catch(err){}
     }else{
       try{
         var saved=localStorage.getItem("spektrum.players");
@@ -521,10 +799,11 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       }catch(err){}
     }
     if(!S.deck.length){ S.deck=shuffle(CARDS.length); S.di=0; S.cardIdx=S.deck[0]; }
+    if(openFromHash())return;
     render();
   }
   if(window.claude && window.claude.hot && window.claude.hot.snapshot){
-    window.claude.hot.snapshot(function(){ return {s:S}; });
+    window.claude.hot.snapshot(function(){ return {s:S, g:G, me:ME}; });
   }
   if(window.claude && window.claude.hot && window.claude.hot.ready){
     window.claude.hot.ready(boot);
