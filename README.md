@@ -6,7 +6,7 @@ Jedna osoba widzi ukryty cel na tarczy i podaje jedno hasło; druga ustawia
 wskazówkę tam, gdzie jej zdaniem to hasło pasuje. Punkty: 4 za sam środek,
 3 obok, 2 na skraju celu, 0 poza nim. Role zmieniają się co rundę, wynik jest
 wspólny. Partia to 10 haseł (po 5 na osobę) i kończy się podsumowaniem
-wszystkich rund z oceną zgrania. 75 kart z przeciwieństwami, bez powtórek
+wszystkich rund z oceną zgrania. 83 karty z przeciwieństwami, bez powtórek
 w partii.
 
 ## Jak grać
