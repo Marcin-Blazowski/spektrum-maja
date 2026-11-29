@@ -112,6 +112,8 @@ p{margin:0}
 label{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); flex:1 1 140px}
 /* w panelu (kolumna) "flex-basis 140px" robilo z kazdego pola 140 px wysokosci */
 .panel>label{flex:none}
+/* "Ty" wyroznione, zeby bylo jasne, ktore pole jest twoje */
+.me{color:var(--ink); font-weight:700; font-size:14px}
 input[type="text"]{
   font:inherit; color:var(--ink); background:var(--surface-2);
   border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%;
@@ -235,10 +237,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
   <section class="panel" id="scStart">
     <p class="err" id="startErr" hidden>—</p>
     <div class="row">
-      <label for="nameA">Gracz 1<input type="text" id="nameA" value="Maja" maxlength="16" autocomplete="off"></label>
-      <label for="nameB">Gracz 2<input type="text" id="nameB" value="Gracz 2" maxlength="16" autocomplete="off"></label>
+      <label for="nameA"><span class="me">Ty</span><input type="text" id="nameA" value="Maja" maxlength="16" autocomplete="off"></label>
+      <label for="nameB">Druga osoba<input type="text" id="nameB" value="Gracz 2" maxlength="16" autocomplete="off"></label>
     </div>
-    <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
+    <p class="hint">Na odległość: druga osoba to ta, której wyślesz link.</p>
     <p class="lead">Jedna osoba wie, gdzie jest znacznik, druga musi to zgadnąć. Gracie razem, na wspólny wynik.</p>
     <details>
       <summary>Zasady w sześciu punktach</summary>
