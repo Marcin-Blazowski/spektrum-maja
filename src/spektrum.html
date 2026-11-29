@@ -110,6 +110,10 @@ p{margin:0}
 .row{display:flex; gap:10px; flex-wrap:wrap}
 .row>*{min-width:0}
 label{display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); flex:1 1 140px}
+/* w panelu (kolumna) "flex-basis 140px" robilo z kazdego pola 140 px wysokosci */
+.panel>label{flex:none}
+/* "Ty" wyroznione, zeby bylo jasne, ktore pole jest twoje */
+.me{color:var(--ink); font-weight:700; font-size:14px}
 input[type="text"]{
   font:inherit; color:var(--ink); background:var(--surface-2);
   border:1px solid var(--line); border-radius:10px; padding:10px 12px; width:100%;
@@ -127,8 +131,7 @@ button:hover{filter:brightness(1.12)}
 button:active{transform:translateY(1px)}
 button.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
 button.big{flex:1 1 200px; padding:14px 18px; font-size:17px}
-.linkrow{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
-.linkrow input{flex:1 1 220px; min-width:0; font-size:13px; color:var(--muted)}
+.linkfield{font-size:13px; color:var(--muted)}
 .ok{font-size:13px; font-weight:600; color:var(--cold)}
 .err{font-size:13px; font-weight:600; color:var(--needle)}
 .clue-shown{
@@ -155,6 +158,31 @@ details ol{margin:10px 0 0; padding-left:20px; color:var(--muted); display:flex;
 footer{color:var(--muted); font-size:12px; text-align:center}
 .hint a{color:var(--needle); font-weight:600}
 .hint{font-size:13px; color:var(--muted)}
+/* Telefon: mniej przewijania, a glowny przycisk zawsze widoczny — przykleja sie
+   do dolu ekranu, gdy panel konczy sie ponizej. */
+@media (max-width:600px){
+  .wrap{padding-block:10px 20px; gap:12px}
+  .panel{padding:14px; gap:10px}
+  .dial{padding:10px 10px 8px; gap:4px}
+  .dial svg{margin-inline:auto; max-width:min(100%, 52vh); max-width:min(100%, 52svh)}
+  .in-game .topbar{flex-wrap:nowrap; align-items:center}
+  .in-game .topbar .eyebrow{display:none}
+  .in-game h1{font-size:26px}
+  .in-game .score{gap:6px}
+  .in-game .chip{padding:4px 8px; border-radius:8px}
+  .in-game .chip .k{font-size:9px}
+  .in-game .chip .v{font-size:15px}
+  .actions{
+    position:sticky; bottom:0; z-index:5; background:var(--surface);
+    padding-block:10px calc(10px + env(safe-area-inset-bottom, 0px));
+    margin-bottom:-14px;
+    flex-wrap:nowrap;          /* jeden wiersz: dwuwierszowy pasek zaslanial pole hasla */
+  }
+  .actions .big{flex:1 1 auto; min-width:0; padding-inline:12px}
+  .actions .ghost{flex:none; padding-inline:14px}
+  .actions.stack{flex-wrap:wrap}
+  .actions.stack .big{flex:1 1 200px}
+}
 @media (prefers-reduced-motion:no-preference){
   .needle, .target-line, .wedge{transition:none}
   #needleGroup{transform-box:view-box; transform-origin:200px 190px}
@@ -207,12 +235,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
 
   <!-- START -->
   <section class="panel" id="scStart">
-    <h2>Jedna osoba wie, gdzie jest znacznik. Druga musi to zgadnąć.</h2>
-    <p class="lead">Nadawca widzi ukryty cel na tarczy i wymyśla jedno hasło. Zgadujący przesuwa wskazówkę tam, gdzie — jego zdaniem — pasuje to hasło. Im bliżej środka celu, tym więcej punktów. Gracie razem, na wspólny wynik.</p>
+    <p class="err" id="startErr" hidden>—</p>
     <div class="row">
-      <label for="nameA">Gracz 1<input type="text" id="nameA" value="Maja" maxlength="16" autocomplete="off"></label>
-      <label for="nameB">Gracz 2<input type="text" id="nameB" value="Gracz 2" maxlength="16" autocomplete="off"></label>
+      <label for="nameA"><span class="me">Ty</span><input type="text" id="nameA" value="Maja" maxlength="16" autocomplete="off"></label>
+      <label for="nameB">Druga osoba<input type="text" id="nameB" value="Gracz 2" maxlength="16" autocomplete="off"></label>
     </div>
+    <p class="hint">Na odległość: druga osoba to ta, której wyślesz link.</p>
+    <p class="lead">Jedna osoba wie, gdzie jest znacznik, druga musi to zgadnąć. Gracie razem, na wspólny wynik.</p>
     <details>
       <summary>Zasady w sześciu punktach</summary>
       <ol>
@@ -224,12 +253,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
         <li>Na odległość: każde gra u siebie, kiedy ma czas. Po swoim ruchu wysyłasz drugiej osobie link — jest w nim cała gra, razem z twoim komentarzem do strzału.</li>
       </ol>
     </details>
-    <p class="err" id="startErr" hidden>—</p>
-    <div class="row">
+    <div class="row actions stack">
       <button class="big" id="btnStart">Jedno urządzenie</button>
       <button class="big ghost" id="btnStartLink">Na odległość, przez link</button>
     </div>
-    <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
   </section>
 
   <!-- JEDNO URZADZENIE: NADAWCA -->
@@ -240,9 +267,9 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     </div>
     <p class="hint">Widzisz cel na tarczy. Podaj jedną rzecz, która siedzi dokładnie w tym punkcie między <strong id="clueA">—</strong> i <strong id="clueB">—</strong>. Bez pokazywania ekranu!</p>
     <label for="clueInput">Twoje hasło (albo powiedz je na głos i zostaw puste)
-      <input type="text" id="clueInput" maxlength="60" placeholder="np. kakao na zimowym stoku" autocomplete="off">
+      <input type="text" id="clueInput" maxlength="60" placeholder="np. kakao na zimowym stoku" autocomplete="off" enterkeyhint="done">
     </label>
-    <div class="row">
+    <div class="row actions">
       <button class="big" id="btnHide">Gotowe — ukryj cel</button>
       <button class="ghost" id="btnOtherCard">Inna karta</button>
     </div>
@@ -268,7 +295,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       <input type="range" id="slider" min="0" max="100" step="1" value="50"
              aria-label="Pozycja wskazówki na spektrum">
     </label>
-    <div class="row"><button class="big" id="btnLockIn">Zatwierdzam</button></div>
+    <div class="row actions"><button class="big" id="btnLockIn">Zatwierdzam</button></div>
   </section>
 
   <!-- WYNIK RUNDY (oba tryby) -->
@@ -281,13 +308,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       </div>
     </div>
     <label for="revComment" id="revCommentBox" hidden><span id="revCommentLabel">Komentarz do strzału (nieobowiązkowy)</span>
-      <input type="text" id="revComment" maxlength="100" placeholder="np. marchewkę stawiam raczej pośrodku" autocomplete="off">
+      <input type="text" id="revComment" maxlength="100" placeholder="np. marchewkę stawiam raczej pośrodku" autocomplete="off" enterkeyhint="send">
     </label>
-    <div class="row" id="revRowSolo">
+    <div class="row actions" id="revRowSolo">
       <button class="big" id="btnNext">Następna runda</button>
       <button class="ghost" id="btnReset">Nowa gra</button>
     </div>
-    <div class="row" id="revRowLink" hidden>
+    <div class="row actions" id="revRowLink" hidden>
       <button class="big" id="btnRevToGive">Teraz twoje hasło</button>
     </div>
   </section>
@@ -306,7 +333,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       <div class="eyebrow" id="lrCommentWho">—</div>
       <p id="lrComment">—</p>
     </div>
-    <div class="row"><button class="big" id="btnLrNext">Dalej — teraz zgadujesz</button></div>
+    <div class="row actions"><button class="big" id="btnLrNext">Dalej — teraz zgadujesz</button></div>
   </section>
 
   <!-- NA ODLEGLOSC: MOJE HASLO -->
@@ -317,10 +344,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     </div>
     <p class="hint">Widzisz cel na tarczy. Wpisz jedną rzecz, która leży dokładnie w tym punkcie między <strong id="lgA">—</strong> i <strong id="lgB">—</strong>.</p>
     <label for="lgClue">Hasło
-      <input type="text" id="lgClue" maxlength="60" placeholder="np. kakao na zimowym stoku" autocomplete="off">
+      <input type="text" id="lgClue" maxlength="60" placeholder="np. kakao na zimowym stoku" autocomplete="off" enterkeyhint="send">
     </label>
     <p class="err" id="lgErr" hidden>Wpisz hasło — druga osoba go nie usłyszy, tylko przeczyta.</p>
-    <div class="row">
+    <div class="row actions">
       <button class="big" id="btnLgSend">Gotowe — zrób link</button>
       <button class="ghost" id="btnLgOther">Inna karta</button>
     </div>
@@ -334,15 +361,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     </div>
     <p class="sent" id="lsSent">—</p>
     <p class="hint" id="lsHint">—</p>
-    <div class="linkrow">
-      <input type="text" id="lsLink" readonly aria-label="Link do gry">
-      <button id="btnLsCopy">Kopiuj link</button>
-    </div>
+    <input type="text" id="lsLink" class="linkfield" readonly aria-label="Link do gry" hidden>
     <p class="ok" id="lsOk" hidden>Skopiowane. Wklej link w wiadomości do drugiej osoby.</p>
-    <p class="err" id="lsErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony — skopiuj go ręcznie (Ctrl+C albo przytrzymaj palcem).</p>
-    <div class="row">
-      <button class="ghost" id="btnLsShare" hidden>Udostępnij…</button>
-      <button class="ghost" id="btnLsSwitch" hidden>To nie mój link — gram tę turę</button>
+    <p class="err" id="lsErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony powyżej — skopiuj go ręcznie (Ctrl+C albo przytrzymaj palcem).</p>
+    <div class="row"><button class="ghost" id="btnLsSwitch" hidden>To nie mój link — gram tę turę</button></div>
+    <div class="row actions">
+      <button class="big" id="btnLsShare" hidden>Wyślij link…</button>
+      <button class="big" id="btnLsCopy">Kopiuj link</button>
     </div>
   </section>
 
@@ -351,7 +376,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     <div class="eyebrow">Stary link</div>
     <h2>Ta tura jest już zagrana</h2>
     <p class="hint">Z tego urządzenia wyszedł już nowszy link do tej gry. Otwórz najnowszy link od drugiej osoby albo wyślij jej jeszcze raz swój ostatni.</p>
-    <div class="row">
+    <div class="row actions">
       <button class="big" id="btnStaleMine">Pokaż mój ostatni link</button>
       <button class="ghost" id="btnStaleAnyway">Zagraj mimo to</button>
     </div>
@@ -369,13 +394,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     </div>
     <div id="fnShareBox" class="sharebox" hidden>
       <p class="hint" id="fnShareHint">—</p>
-      <div class="linkrow">
-        <input type="text" id="fnLink" readonly aria-label="Link z wynikiem partii">
-        <button id="btnFnCopy">Kopiuj link</button>
-      </div>
+      <input type="text" id="fnLink" class="linkfield" readonly aria-label="Link z wynikiem partii" hidden>
       <p class="ok" id="fnOk" hidden>Skopiowane. Wklej link w wiadomości do drugiej osoby.</p>
-      <p class="err" id="fnErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony — skopiuj go ręcznie.</p>
-      <div class="row"><button class="ghost" id="btnFnShare" hidden>Udostępnij…</button></div>
+      <p class="err" id="fnErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony powyżej — skopiuj go ręcznie.</p>
+      <div class="row">
+        <button class="big" id="btnFnShare" hidden>Wyślij wynik…</button>
+        <button class="big" id="btnFnCopy">Kopiuj link</button>
+      </div>
     </div>
     <ol class="history" id="fnHist"></ol>
     <div class="row">
@@ -584,10 +609,22 @@ footer{color:var(--muted); font-size:12px; text-align:center}
   }
   function copyLink(inputId, okId, errId){
     var inp=$(inputId);
-    function failed(){ $(okId).hidden=true; $(errId).hidden=false; inp.focus(); inp.select(); }
+    function failed(){ $(okId).hidden=true; $(errId).hidden=false; inp.hidden=false; inp.focus(); inp.select(); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(inp.value).then(function(){ $(errId).hidden=true; $(okId).hidden=false; }, failed);
     }else{ failed(); }
+  }
+  // Telefon: systemowe "Udostepnij" (WhatsApp itp.) jest glowna akcja, kopiowanie obok.
+  function setupSend(shareId, copyId, inputId){
+    var canShare=!!navigator.share;
+    $(shareId).hidden=!canShare;
+    $(copyId).className=canShare?"ghost":"big";
+    $(copyId).textContent=canShare?"Kopiuj":"Kopiuj link";
+    $(inputId).hidden=true;
+  }
+  // Na telefonie nie otwieramy klawiatury samodzielnie — zaslonilaby tarcze z celem.
+  function focusIfDesktop(el){
+    try{ if(window.matchMedia("(pointer:fine)").matches)el.focus(); }catch(err){}
   }
   function shareLink(inputId){
     if(!navigator.share)return;
@@ -604,6 +641,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     $("sTotal").textContent=sumPts(hist());
     $("sMax").textContent=hist().length*4;
     $("scorebox").hidden=(ph==="start");
+    document.querySelector(".wrap").classList.toggle("in-game", ph!=="start");
 
     Object.keys(screens).forEach(function(k){ screens[k].hidden=(k!==ph); });
     $("dialCard").hidden=(ph==="final");
@@ -672,8 +710,17 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     S.guess=50; S.clue=""; S.pts=0;
     S.phase="clue";
     render();
-    $("clueInput").focus();
+    focusIfDesktop($("clueInput"));
   }
+  function enterClicks(inputId, buttonId){
+    $(inputId).addEventListener("keydown",function(e){
+      if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); $(buttonId).click(); }
+    });
+  }
+  enterClicks("clueInput","btnHide");
+  enterClicks("lgClue","btnLgSend");
+  enterClicks("revComment","btnRevToGive");
+
   $("btnStart").addEventListener("click",function(){ names(); startSolo(); });
   $("btnOtherCard").addEventListener("click",function(){ nextCard(); S.target=randTarget(); render(); });
   $("btnHide").addEventListener("click",function(){
@@ -781,14 +828,14 @@ footer{color:var(--muted); font-size:12px; text-align:center}
   function startGive(){
     S.cardIdx=pickCard(-1); S.target=randTarget(); S.guess=50; S.clue="";
     $("lgClue").value=""; $("lgErr").hidden=true;
-    S.phase="lnGive"; render(); $("lgClue").focus();
+    S.phase="lnGive"; render(); focusIfDesktop($("lgClue"));
   }
   $("btnLgOther").addEventListener("click",function(){
     S.cardIdx=pickCard(S.cardIdx); S.target=randTarget(); render();
   });
   $("btnLgSend").addEventListener("click",function(){
     var h=$("lgClue").value.trim();
-    if(!h){ $("lgErr").hidden=false; $("lgClue").focus(); return; }
+    if(!h){ $("lgErr").hidden=false; focusIfDesktop($("lgClue")); return; }
     G.pend={g:ME, c:S.cardIdx, t:S.target, h:h};
     sendLink();
     showShare(false);
@@ -808,7 +855,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     $("lsHint").textContent=S.wait
       ? "Ten link wyszedł z tego urządzenia, więc teraz kolej drugiej osoby. Jeśli jeszcze go nie dostała, skopiuj i wyślij jeszcze raz."
       : "W linku jest cała gra: wynik, komentarz, twoje hasło i cel. Wklej go w wiadomości. Gdy druga osoba zagra, odeśle ci nowy link — po prostu go otwórz.";
-    $("btnLsShare").hidden=!navigator.share;
+    setupSend("btnLsShare","btnLsCopy","lsLink");
     $("btnLsSwitch").hidden=!S.wait;
   }
   $("btnLsCopy").addEventListener("click",function(){ copyLink("lsLink","lsOk","lsErr"); });
@@ -917,7 +964,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
       $("fnLink").value=gameLink();
       $("fnShareHint").textContent="Wyślij ten link: "+other()+" — zobaczy wynik swojego ostatniego hasła i to podsumowanie.";
       $("fnOk").hidden=true; $("fnErr").hidden=true;
-      $("btnFnShare").hidden=!navigator.share;
+      setupSend("btnFnShare","btnFnCopy","fnLink");
     }
     $("btnFnAgain").textContent=link?("Nowa partia z: "+other()):"Zagraj jeszcze raz";
     S.phase="final"; render();
