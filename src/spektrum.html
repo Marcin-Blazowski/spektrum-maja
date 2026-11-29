@@ -174,7 +174,12 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     position:sticky; bottom:0; z-index:5; background:var(--surface);
     padding-block:10px calc(10px + env(safe-area-inset-bottom, 0px));
     margin-bottom:-14px;
+    flex-wrap:nowrap;          /* jeden wiersz: dwuwierszowy pasek zaslanial pole hasla */
   }
+  .actions .big{flex:1 1 auto; min-width:0; padding-inline:12px}
+  .actions .ghost{flex:none; padding-inline:14px}
+  .actions.stack{flex-wrap:wrap}
+  .actions.stack .big{flex:1 1 200px}
 }
 @media (prefers-reduced-motion:no-preference){
   .needle, .target-line, .wedge{transition:none}
@@ -247,7 +252,7 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     </details>
     <p class="err" id="startErr" hidden>—</p>
     <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
-    <div class="row actions">
+    <div class="row actions stack">
       <button class="big" id="btnStart">Jedno urządzenie</button>
       <button class="big ghost" id="btnStartLink">Na odległość, przez link</button>
     </div>
@@ -358,10 +363,10 @@ footer{color:var(--muted); font-size:12px; text-align:center}
     <input type="text" id="lsLink" class="linkfield" readonly aria-label="Link do gry" hidden>
     <p class="ok" id="lsOk" hidden>Skopiowane. Wklej link w wiadomości do drugiej osoby.</p>
     <p class="err" id="lsErr" hidden>Nie udało się skopiować samodzielnie. Link jest zaznaczony powyżej — skopiuj go ręcznie (Ctrl+C albo przytrzymaj palcem).</p>
+    <div class="row"><button class="ghost" id="btnLsSwitch" hidden>To nie mój link — gram tę turę</button></div>
     <div class="row actions">
       <button class="big" id="btnLsShare" hidden>Wyślij link…</button>
       <button class="big" id="btnLsCopy">Kopiuj link</button>
-      <button class="ghost" id="btnLsSwitch" hidden>To nie mój link — gram tę turę</button>
     </div>
   </section>
 
