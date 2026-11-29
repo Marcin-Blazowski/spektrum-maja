@@ -245,12 +245,13 @@ footer{color:var(--muted); font-size:12px; text-align:center}
 
   <!-- START -->
   <section class="panel" id="scStart">
-    <h2>Jedna osoba wie, gdzie jest znacznik. Druga musi to zgadnąć.</h2>
-    <p class="lead">Nadawca widzi ukryty cel na tarczy i wymyśla jedno hasło. Zgadujący przesuwa wskazówkę tam, gdzie — jego zdaniem — pasuje to hasło. Im bliżej środka celu, tym więcej punktów. Gracie razem, na wspólny wynik.</p>
+    <p class="err" id="startErr" hidden>—</p>
     <div class="row">
       <label for="nameA">Gracz 1<input type="text" id="nameA" value="Maja" maxlength="16" autocomplete="off"></label>
       <label for="nameB">Gracz 2<input type="text" id="nameB" value="Gracz 2" maxlength="16" autocomplete="off"></label>
     </div>
+    <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
+    <p class="lead">Jedna osoba wie, gdzie jest znacznik, druga musi to zgadnąć. Gracie razem, na wspólny wynik.</p>
     <details>
       <summary>Zasady w sześciu punktach</summary>
       <ol>
@@ -262,8 +263,6 @@ footer{color:var(--muted); font-size:12px; text-align:center}
         <li>Na odległość: każde gra u siebie, kiedy ma czas. Po swoim ruchu wysyłasz drugiej osobie link — jest w nim cała gra, razem z twoim komentarzem do strzału.</li>
       </ol>
     </details>
-    <p class="err" id="startErr" hidden>—</p>
-    <p class="hint">Na odległość: Gracz 1 to ty, Gracz 2 to osoba, której wyślesz link.</p>
     <div class="row actions stack">
       <button class="big" id="btnStart">Jedno urządzenie</button>
       <button class="big ghost" id="btnStartLink">Na odległość, przez link</button>
