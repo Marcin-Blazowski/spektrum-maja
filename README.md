@@ -1,16 +1,34 @@
 # Spektrum
 
-Gra Spektrum by Maja — dla dwóch osób i jednego urządzenia, w przeglądarce.
+Gra Spektrum by Maja — dla dwóch osób, w przeglądarce.
 
 Jedna osoba widzi ukryty cel na tarczy i podaje jedno hasło; druga ustawia
 wskazówkę tam, gdzie jej zdaniem to hasło pasuje. Punkty: 4 za sam środek,
 3 obok, 2 na skraju celu, 0 poza nim. Role zmieniają się co rundę, wynik jest
-wspólny. 70 kart z przeciwieństwami, tasowanych bez powtórek.
+wspólny. Partia to 10 haseł (po 5 na osobę) i kończy się podsumowaniem
+wszystkich rund z oceną zgrania. 75 kart z przeciwieństwami, bez powtórek
+w partii.
 
 ## Jak grać
 
 Otwórz `index.html` w przeglądarce (dwuklik albo `microsoft-edge index.html`).
 Działa offline; jedyne, co strona pobiera z sieci, to fonty Google.
+
+Dwa tryby, do wyboru na ekranie startowym:
+
+- **Jedno urządzenie** — telefon wędruje z rąk do rąk.
+- **Na odległość, przez link** — każde gra u siebie, kiedy ma czas. Jedno
+  otwarcie linku to cała tura: wynik własnego hasła (z komentarzem drugiej
+  osoby), zgadywanie, komentarz do strzału, nowe hasło. Cały stan gry jest
+  w linku (`#g=…`), więc nie ma serwera ani kont. Ostatni link partii niesie
+  wynik, żeby obie osoby zobaczyły podsumowanie.
+
+Do gry na odległość zaczynaj partię ze strony na GitHub Pages, nie z pliku na
+dysku — link powstaje z adresu strony.
+
+Zmiana talii w `src/spektrum.html` wymaga podbicia `DECK_VER`: linki niosą
+numery kart, a nie ich treść, więc partie zaczęte na starej talii dostaną
+wtedy czytelny komunikat zamiast pomylonych kart.
 
 ## Jak budować
 
